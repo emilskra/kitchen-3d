@@ -66,11 +66,11 @@ const CHOICES = [
   {t:'wall',n:'Walls',of:['wwhite','wwarm','wgreige','wgrey','wsage','wblush','wblue']},
   {t:'metal',n:'Handle rail and tap',of:['mblack','msteel','mchamp','mbrass']},
   {t:'app',n:'Oven and microwave',of:['asteel','ablack']},
-  {l:'mid',n:'Above the sink',of:{cab:'Cabinets, as drawn',shelf:'Open shelves'}},
+  {l:'mid',n:'Above the sink',of:{cab:'Vertical doors',lift:'Lift-up front, as drawn',shelf:'Open shelves'}},
   {l:'pen',n:'Peninsula layout',of:{drawn:'As drawn',bar:'Longer, with two stools',none:'No peninsula'}}
 ];
 const PRESETS = [
-  {id:'as-drawn',n:'As drawn',a:'Your cabinet maker’s design: light grey fronts, beige stone and bare painted walls.',
+  {id:'as-drawn',n:'As drawn',a:'Your cabinet maker’s design in light grey and beige stone, with two changes: vertical doors above the sink, and the sink closer to the fridge.',
    tall:'lightgrey',upper:'lightgrey',base:'lightgrey',island:'lightgrey',counter:'drawn',splash:'paint',floor:'cementf',wall:'wwhite',metal:'mblack',app:'asteel',mid:'cab',pen:'drawn'},
   {id:'oak-and-marble',n:'Oak and marble',a:'Oak on the tall cabinets, everything else white, and one white marble for the countertop and the wall behind it.',
    tall:'oak',upper:'white',base:'white',island:'oak',counter:'calacatta',splash:'match',floor:'stonef',wall:'wwhite',metal:'mchamp',app:'ablack',mid:'cab',pen:'drawn'},

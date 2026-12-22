@@ -35,6 +35,7 @@ function buildKitchen(layout) {
   function group(id, def, fn) { const p = cur; groups[id] = { ...def, parent: p }; cur = id; fn(); cur = p; }
 
   // A cabinet front. w: 'H' hob wall (faces +x, a = z), 'S' sink wall (faces +z, a = x), 'I' peninsula (faces -z, a = x)
+  // o.max: how far a hinged front can open, in degrees, where a deeper cabinet stands next to it
   // plane: the front face. how: lo/hi = hinge side, top = lifts, drop = folds down, pull = drawer
   let doorN = 0;
   function front(slot, w, a0, a1, y0, y1, plane, how, extra, o = {}) {
@@ -51,7 +52,7 @@ function buildKitchen(layout) {
     if (how === 'pull') def = { move: w === 'H' ? [380, 0, 0] : [0, 0, 380] };
     else if (how === 'top') def = { pivot: at(0, Y1), axis: w === 'H' ? 'z' : 'x', angle: s * 82 * deg };
     else if (how === 'drop') def = { pivot: at(0, Y0), axis: 'z', angle: -84 * deg };
-    else def = { pivot: at(how === 'lo' ? A0 : A1, 0), axis: 'y', angle: (how === 'lo' ? s : -s) * 98 * deg };
+    else def = { pivot: at(how === 'lo' ? A0 : A1, 0), axis: 'y', angle: (how === 'lo' ? s : -s) * (o.max || 98) * deg };
     group('door' + (++doorN), { ...def, door: 1 }, draw);
   }
   // An open box: back at b0, front edge at b1 (b = depth direction), with shelves
@@ -171,28 +172,30 @@ function buildKitchen(layout) {
   front('tall', 'S', 2088, 2788, 100, 860, 599, 'hi'); front('tall', 'S', 2088, 2788, 889, 1990, 599, 'hi'); front('tall', 'S', 2088, 2788, 1990, 2846, 599, 'hi');
   box('metal', 2088, 2788, 861, 888, 579, 584, { d: 12 });
 
+  // The sink sits sk mm further right than drawn: its rim ends 60 mm from the fridge column and the bowl still fits the 1200 cabinet.
+  const sk = 144;
   // ---- countertop, 40 thick, top at 926 ------------------------------------
   const c0 = 886, c1 = 926, cq = { d: 8, h: 1 }, cz = { d: 8 };
   box('counter', -610, 805, c0, c1, 250, 610, cq);
-  box('counter', 805, 1085, c0, c1, 0, 610, cq); box('counter', 1860, 2070, c0, c1, 0, 610, cq);
-  box('counter', 1085, 1860, c0, c1, 0, 82, cq); box('counter', 1085, 1860, c0, c1, 528, 610, cq);
+  box('counter', 805, 1085 + sk, c0, c1, 0, 610, cq); box('counter', 1860 + sk, 2070, c0, c1, 0, 610, cq);
+  box('counter', 1085 + sk, 1860 + sk, c0, c1, 0, 82, cq); box('counter', 1085 + sk, 1860 + sk, c0, c1, 528, 610, cq);
   box('counter', -610, 0, c0, c1, 610, 1726, cz);
   if (pen === 'none') box('counter', -361, 0, c0, c1, 1726, 2583, cz);
   else { box('counter', -361, 0, c0, c1, 1726, 1983, cz); box('counter', -361, penEnd, c0, c1, 1983, 2583, cq); }
 
   // ---- sink and tap ---------------------------------------------------------
   const sq = { d: 7 };
-  box('bowl', 1079, 1866, 924, 929, 75, 95, sq); box('bowl', 1079, 1866, 924, 929, 515, 535, sq);
-  box('bowl', 1079, 1099, 924, 929, 95, 515, sq); box('bowl', 1846, 1866, 924, 929, 95, 515, sq);
-  box('bowl', 1097, 1848, 730, 734, 93, 517, sq);
-  box('bowl', 1095, 1099, 734, 925, 93, 517, sq); box('bowl', 1846, 1850, 734, 925, 93, 517, sq);
-  box('bowl', 1099, 1846, 734, 925, 91, 95, sq); box('bowl', 1099, 1846, 734, 925, 515, 519, sq);
-  cyl('iron', 1472, 305, 45, 733, 736);
-  const tap = []; for (let i = 0; i <= 5; i++) tap.push([1472, 926 + i * 50, 45]);
-  for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; tap.push([1472, 1176 + 105 * Math.sin(a), 150 - 105 * Math.cos(a)]); }
-  tap.push([1472, 1130, 255]);
-  tube('metal', tap, 13, { nu: 16 }); cyl('metal', 1472, 45, 24, 926, 938);
-  tube('metal', [[1484, 985, 45], [1520, 990, 45], [1560, 1000, 45]], 6);
+  box('bowl', 1079 + sk, 1866 + sk, 924, 929, 75, 95, sq); box('bowl', 1079 + sk, 1866 + sk, 924, 929, 515, 535, sq);
+  box('bowl', 1079 + sk, 1099 + sk, 924, 929, 95, 515, sq); box('bowl', 1846 + sk, 1866 + sk, 924, 929, 95, 515, sq);
+  box('bowl', 1097 + sk, 1848 + sk, 730, 734, 93, 517, sq);
+  box('bowl', 1095 + sk, 1099 + sk, 734, 925, 93, 517, sq); box('bowl', 1846 + sk, 1850 + sk, 734, 925, 93, 517, sq);
+  box('bowl', 1099 + sk, 1846 + sk, 734, 925, 91, 95, sq); box('bowl', 1099 + sk, 1846 + sk, 734, 925, 515, 519, sq);
+  cyl('iron', 1472 + sk, 305, 45, 733, 736);
+  const tap = []; for (let i = 0; i <= 5; i++) tap.push([1472 + sk, 926 + i * 50, 45]);
+  for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; tap.push([1472 + sk, 1176 + 105 * Math.sin(a), 150 - 105 * Math.cos(a)]); }
+  tap.push([1472 + sk, 1130, 255]);
+  tube('metal', tap, 13, { nu: 16 }); cyl('metal', 1472 + sk, 45, 24, 926, 938);
+  tube('metal', [[1484 + sk, 985, 45], [1520 + sk, 990, 45], [1560 + sk, 1000, 45]], 6);
 
   // ---- gas hob, 573 wide ----------------------------------------------------
   box('glass', -562, -52, 926, 933, 815, 1388, { d: 7 });
@@ -213,7 +216,7 @@ function buildKitchen(layout) {
   const uEnd = mid === 'shelf' ? 432 : 385;                              // with shelves the cabinet gets its own side panel
   carcass('H', mid === 'shelf' ? 450 : 262, 1708, u0 + 18, 2429, -600, -250, [1984]);
   box('upper', -600, -232, u0, u0 + 18, uEnd, 1708);
-  front('upper', 'H', 1079, 1708, u0, u1, -230, 'hi'); front('upper', 'H', 450, 1079, u0, u1, -230, 'lo');
+  front('upper', 'H', 1079, 1708, u0, u1, -230, 'hi', null, { max: 88 }); front('upper', 'H', 450, 1079, u0, u1, -230, 'lo');
   if (mid === 'shelf') box('upper', -600, -230, u0, 2429, 432, 450); else front('upper', 'H', 385, 450, u0, u1, -230);
   carcass('H', 262, 1708, 2449, 2850, -532, -30); box('upper', -532, -28, 2431, 2449, 262, 1708);
   front('upper', 'H', 662, 1708, 2431, 2846, -10, 'top'); front('upper', 'H', 599, 662, 2431, 2846, -10);
@@ -227,10 +230,11 @@ function buildKitchen(layout) {
     let y = 1576; plates(1000, y, 210, 7); bowls(1230, y, 210, 4); glasses(1420, y, 200, 4); jar(1800, y, 210, 60, 170); jar(1930, y, 200, 48, 130); jar(100, y, 322, 40, 150); jar(200, y, 322, 36, 110); glasses(420, y, 322, 3, 1);
     y = 1996; jar(1040, y, 200, 85, 210, 'clayp'); bowls(1330, y, 200, 3); plant(1780, y, 210, .8); jar(560, y, 322, 42, 160); jar(20, y, 322, 40, 120, 'clayp');
   } else {
-    carcass('S', -228, 870, u0 + 18, 2429, 252, 365, [1986]); carcass('S', 870, 2070, u0 + 18, 2429, 2, 365, [1989]);
+    carcass('S', -228, 870, u0 + 18, 2429, 252, 365, [1986]); carcass('S', 870, 2070, u0 + 18, 2429, 2, 365, [mid === 'lift' ? 1989 : 1986]);
     box('upper', -228, 870, u0, u0 + 18, 252, 367); box('upper', 870, 2070, u0, u0 + 18, 2, 367);
     front('upper', 'S', -230, -162, u0, u1, 385); front('upper', 'S', -162, 354, u0, u1, 385, 'lo'); front('upper', 'S', 354, 870, u0, u1, 385, 'hi');
-    front('upper', 'S', 870, 2070, 1989, u1, 385, 'top', () => {          // two-part lift-up front
+    if (mid === 'cab') { front('upper', 'S', 870, 1470, u0, u1, 385, 'lo'); front('upper', 'S', 1470, 2070, u0, u1, 385, 'hi', null, { max: 88 }); }
+    else front('upper', 'S', 870, 2070, 1989, u1, 385, 'top', () => {     // two-part lift-up front, as drawn
       group('fold', { pivot: [0, 1990.5, 385], axis: 'x', angle: 150 * Math.PI / 180 }, () => box('upper', 871.5, 2068.5, u0 + 1.5, 1987.5, 367, 385, { d: 9 }));
     });
   }
@@ -263,8 +267,8 @@ function buildKitchen(layout) {
   }
   lean('block', 1440, 1660, 330, -590, 18);
   // soap and brush by the sink
-  lathe('soap', 1010, 95, [[0, 926], [34, 926], [36, 932], [36, 1040], [14, 1062], [14, 1080], [0, 1080]], { nu: 24 });
-  tube('metal', [[1010, 1080, 95], [1010, 1112, 95], [1012, 1118, 104], [1012, 1114, 140]], 4, { nu: 8 });
+  lathe('soap', 1010 + sk, 95, [[0, 926], [34, 926], [36, 932], [36, 1040], [14, 1062], [14, 1080], [0, 1080]], { nu: 24 });
+  tube('metal', [[1010 + sk, 1080, 95], [1010 + sk, 1112, 95], [1012 + sk, 1118, 104], [1012 + sk, 1114, 140]], 4, { nu: 8 });
   if (pen !== 'none') {
     const bx = pen === 'bar' ? 640 : 560, bz = 2290;
     lathe('plate', bx, bz, [[0, 926], [60, 926], [70, 934], [135, 975], [158, 1012], [152, 1013], [128, 982], [62, 944], [0, 940]], { nu: 40 });
