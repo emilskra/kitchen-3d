@@ -42,6 +42,8 @@ h3 span{font-weight:400;color:var(--soft);text-align:right}
 #split::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff}
 #split::after{content:"";position:absolute;left:8px;top:calc(50% - 14px);width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0005}
 .side{position:absolute;bottom:70px;background:var(--glass);padding:6px 11px;border-radius:4px;font-weight:600;font-size:15px;pointer-events:none;max-width:44%}
+#mid{position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+.stack #mid{left:0;width:100%;top:calc(50% - 1px);height:2px}.stack #sideA{bottom:calc(50% + 10px)}
 #dims{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #dims span{position:absolute;left:0;top:0;font:italic 500 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;background:var(--hot);color:var(--on);padding:3px 6px;border-radius:2px;white-space:nowrap}
 
@@ -88,6 +90,7 @@ label{display:grid;gap:5px;font-weight:600}
   <div id="dims"></div>
   <div id="title"><h1>Kitchen options</h1><p id="hint">Drag to look, scroll to zoom, click a door to open it.</p></div>
   <button id="split" type="button" aria-label="Divider between the two options. Use left and right arrow keys." hidden></button>
+  <div id="mid" hidden></div>
   <div class="side" id="sideA" style="left:12px" hidden></div>
   <div class="side" id="sideB" style="right:12px" hidden></div>
   <div class="bar" id="tools">
@@ -122,6 +125,7 @@ label{display:grid;gap:5px;font-weight:600}
       <li>The drawings show no hood. There is a 15 cm vent hole high on the sink wall, by the corner.</li>
       <li>No dishwasher is marked. The sink cabinet is drawn as one 1200 mm unit with two doors.</li>
       <li>The upper cabinets in the corner by the sink look only about 13 cm deep, because the wall steps out there.</li>
+      <li>With the cabinet by the oven open below, that cabinet hangs on the wall instead of standing on the countertop. Ask how it is fixed, who finishes the side of the oven tower that then shows, and where the sockets go. The space below is about 56 cm high and 35 cm deep.</li>
       <li>There is a gap of about 10 cm between the cabinets and the top of the walls.</li>
     </ul>
   </div>

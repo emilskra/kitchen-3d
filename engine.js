@@ -213,7 +213,7 @@ const Engine = {
 
   // ---- models -----------------------------------------------------------------
   model(layout) {
-    const key = layout.mid + '-' + layout.pen; let m = this.models.get(key); if (m) return m;
+    const key = layout.mid + '-' + layout.nook + '-' + layout.pen; let m = this.models.get(key); if (m) return m;
     m = { key, data: buildKitchen(layout), mats: new Map(), nocast: [], meshes: [], size: this.small ? 1024 : 2048, lm: { value: null }, scale: { value: new THREE.Vector4(1, 1, 1, 1) }, scene: new THREE.Scene(), doors: {}, baked: false, open: 0 };
     m.scene.environment = this.env; this.build(m); this.models.set(key, m); this.startBake(m); return m;
   },

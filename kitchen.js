@@ -110,12 +110,19 @@ function buildKitchen(layout) {
   }
 
   // ---- tall shallow cabinet, 856 wide, stands on the counter ---------------
-  box('tall', -361, 0, 926, 2850, 1708, 1726);
-  carcass('H', 1726, 2583, 926, 2850, -359, -30, [1231, 1592, 1917, 2314, 2593]);
-  front('tall', 'H', 2154.5, 2583, 926, 2846, -10, 'hi');
-  front('tall', 'H', 1726, 2154.5, 926, 2846, -10, 'lo');
+  // open: the doors stop at n0, level with the door above the microwave, and the counter runs on underneath to the oven tower
+  const open = layout.nook === 'open', n0 = open ? 1488 : 926;
+  box('tall', -361, 0, n0, 2850, 1708, 1726);
+  carcass('H', 1726, 2583, open ? n0 + 18 : n0, 2850, -359, -30, open ? [1917, 2314, 2593] : [1231, 1592, 1917, 2314, 2593]);
+  front('tall', 'H', 2154.5, 2583, n0, 2846, -10, 'hi');
+  front('tall', 'H', 1726, 2154.5, n0, 2846, -10, 'lo');
+  if (open) {
+    box('tall', -359, -12, n0, n0 + 18, 1726, 2583);                      // underside
+    box('tall', -361, -10, 926, n0, 2565, 2583);                          // finished side of the oven tower
+    box('splash', -600, -351, 926, n0, 1708, 1718, { d: 8 }); box('splash', -361, -351, 926, n0, 1718, 2565, { d: 8 });
+  }
   // crockery behind the doors
-  for (const [y, z] of [[1240, 1900], [1601, 2350], [1926, 1960]]) { bowls(-200, y, z, 3); plates(-200, y, z + 210, 6); }
+  for (const [y, z] of open ? [[n0 + 36, 2350], [1926, 1960]] : [[1240, 1900], [1601, 2350], [1926, 1960]]) { bowls(-200, y, z, 3); plates(-200, y, z + 210, 6); }
 
   // ---- lower cabinets, hob wall --------------------------------------------
   const pen = layout.pen;
@@ -208,7 +215,7 @@ function buildKitchen(layout) {
 
   // ---- backsplash -----------------------------------------------------------
   const pq = { d: 8 }, mid = layout.mid, sy = mid === 'shelf' ? 2431 : 1524;
-  box('splash', -610, -600, 926, 1524, 260, 1708, pq);
+  box('splash', -610, -600, 926, 1524, 260, open ? 1718 : 1708, pq);
   box('splash', -610, 815, 926, sy, 250, 260, pq); box('splash', 805, 815, 926, sy, 0, 250, pq); box('splash', 815, 2070, 926, sy, 0, 10, pq);
 
   // ---- upper cabinets, hob wall ---------------------------------------------
@@ -245,6 +252,7 @@ function buildKitchen(layout) {
   box('led', mid === 'shelf' ? -590 : -140, 805, ls, ls + 6, 330, 342, { nocast: 1, d: 12 }); box('led', 805, 2060, ls, ls + 6, 330, 342, { nocast: 1, d: 12 });
   for (let i = 0; i < 12; i++) leds.push([-324, lh - 6, 470 + (i + .5) / 12 * 1220]);
   for (let i = 0; i < 20; i++) leds.push([-120 + (i + .5) / 20 * 2180, ls - 6, 336]);
+  if (open) { box('led', -110, -98, n0 - 6, n0, 1746, 2545, { nocast: 1, d: 12 }); for (let i = 0; i < 8; i++) leds.push([-104, n0 - 12, 1746 + (i + .5) / 8 * 799]); }
 
   // ---- things on the counter -------------------------------------------------
   function plates(x, y, z, n) { for (let i = 0; i < n; i++) lathe('plate', x, z, [[60, y + i * 9], [110, y + 12 + i * 9], [112, y + 15 + i * 9], [60, y + 5 + i * 9], [0, y + 5 + i * 9]], { nu: 30, d: 14 }); }
@@ -282,6 +290,7 @@ function buildKitchen(layout) {
     ['1098', [6, 945, 610], [6, 945, 1708]], ['2070', [0, 945, 616], [2070, 945, 616]],
     ['about 2850', [2830, 0, 615], [2830, 2850, 615]], ['about 595', [-222, 930, 1050], [-222, 1522, 1050]]
   ];
+  if (open) dims.push(['about ' + Math.round((n0 - 926) / 5) * 5, [-20, 930, 2300], [-20, n0 - 2, 2300]], ['about 350 deep', [-351, 945, 1850], [0, 945, 1850]]);
   if (pen !== 'none') dims.push([pen === 'bar' ? '1426, was 1026' : '1026', [0, 945, 1978], [penEnd, 945, 1978]], ['600', [penEnd + 6, 945, 1983], [penEnd + 6, 945, 2583]], ['926', [1036, 0, 2590], [1036, 926, 2590]]);
   return { parts, groups, leds, dims, penEnd };
 }

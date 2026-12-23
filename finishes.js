@@ -67,19 +67,20 @@ const CHOICES = [
   {t:'metal',n:'Handle rail and tap',of:['mblack','msteel','mchamp','mbrass']},
   {t:'app',n:'Oven and microwave',of:['asteel','ablack']},
   {l:'mid',n:'Above the sink',of:{cab:'Vertical doors',lift:'Lift-up front, as drawn',shelf:'Open shelves'}},
+  {l:'nook',n:'Cabinet by the oven',of:{full:'Full height, as drawn',open:'Open below'}},
   {l:'pen',n:'Peninsula layout',of:{drawn:'As drawn',bar:'Longer, with two stools',none:'No peninsula'}}
 ];
 const PRESETS = [
   {id:'as-drawn',n:'As drawn',a:'Your cabinet maker’s design in light grey and beige stone, with two changes: vertical doors above the sink, and the sink closer to the fridge.',
-   tall:'lightgrey',upper:'lightgrey',base:'lightgrey',island:'lightgrey',counter:'drawn',splash:'paint',floor:'cementf',wall:'wwhite',metal:'mblack',app:'asteel',mid:'cab',pen:'drawn'},
+   tall:'lightgrey',upper:'lightgrey',base:'lightgrey',island:'lightgrey',counter:'drawn',splash:'paint',floor:'cementf',wall:'wwhite',metal:'mblack',app:'asteel',mid:'cab',nook:'full',pen:'drawn'},
   {id:'oak-and-marble',n:'Oak and marble',a:'Oak on the tall cabinets, everything else white, and one white marble for the countertop and the wall behind it.',
-   tall:'oak',upper:'white',base:'white',island:'oak',counter:'calacatta',splash:'match',floor:'stonef',wall:'wwhite',metal:'mchamp',app:'ablack',mid:'cab',pen:'drawn'},
+   tall:'oak',upper:'white',base:'white',island:'oak',counter:'calacatta',splash:'match',floor:'stonef',wall:'wwhite',metal:'mchamp',app:'ablack',mid:'cab',nook:'full',pen:'drawn'},
   {id:'sage-and-cream',n:'Sage and cream',a:'Sage below, cream above, handmade tile and brass over an oak herringbone floor.',
-   tall:'cream',upper:'cream',base:'sage',island:'sage',counter:'quartz',splash:'zwhite',floor:'herring',wall:'wwarm',metal:'mbrass',app:'asteel',mid:'cab',pen:'drawn'},
+   tall:'cream',upper:'cream',base:'sage',island:'sage',counter:'quartz',splash:'zwhite',floor:'herring',wall:'wwarm',metal:'mbrass',app:'asteel',mid:'cab',nook:'full',pen:'drawn'},
   {id:'walnut-and-black',n:'Walnut and black',a:'Walnut tall and lower cabinets, quiet greige above, black marble running up the wall.',
-   tall:'walnut',upper:'greige',base:'walnut',island:'walnut',counter:'nero',splash:'match',floor:'cementf',wall:'wgreige',metal:'mblack',app:'ablack',mid:'cab',pen:'drawn'},
+   tall:'walnut',upper:'greige',base:'walnut',island:'walnut',counter:'nero',splash:'match',floor:'cementf',wall:'wgreige',metal:'mblack',app:'ablack',mid:'cab',nook:'full',pen:'drawn'},
   {id:'cashmere-shelves',n:'Cashmere and oak',a:'One cashmere colour throughout, travertine, and two oak shelves in place of the cabinets above the sink.',
-   tall:'cashmere',upper:'cashmere',base:'cashmere',island:'cashmere',counter:'travertine',splash:'match',floor:'plankl',wall:'wwarm',metal:'mchamp',app:'ablack',mid:'shelf',pen:'drawn'},
+   tall:'cashmere',upper:'cashmere',base:'cashmere',island:'cashmere',counter:'travertine',splash:'match',floor:'plankl',wall:'wwarm',metal:'mchamp',app:'ablack',mid:'shelf',nook:'full',pen:'drawn'},
   {id:'blue-and-checker',n:'Blue and checker',a:'Dusty blue below, white above, a checker floor, and a longer peninsula with two stools.',
-   tall:'white',upper:'white',base:'dusty',island:'dusty',counter:'block',splash:'kwhite',floor:'checker',wall:'wwhite',metal:'msteel',app:'asteel',mid:'cab',pen:'bar'}
+   tall:'white',upper:'white',base:'dusty',island:'dusty',counter:'block',splash:'kwhite',floor:'checker',wall:'wwhite',metal:'msteel',app:'asteel',mid:'cab',nook:'full',pen:'bar'}
 ];

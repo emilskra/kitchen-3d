@@ -10,8 +10,10 @@ const KEY = 'kitchen3d.v1', past = [];
 const good = s => s && typeof s === 'object' && Array.isArray(s.custom) && s.edits;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (good(s)) S = { ...S, ...s }; } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-const all = () => [...PRESETS.map(p => S.edits[p.id] ? { ...p, ...S.edits[p.id], changed: 1 } : p), ...S.custom];
-const get = id => all().find(o => o.id === id) || all()[0];
+const all = () => [...PRESETS.map(p => S.edits[p.id] ? { ...p, ...S.edits[p.id], changed: 1 } : p), ...S.custom.map(o => ({ nook: 'full', ...o }))]; // options saved before the open version existed are full height
+// TWIN: compare an option with itself, with the cabinet by the oven the other way round
+const TWIN = '~nook', nookName = { full: 'Full height', open: 'Open below' }, twin = () => { const o = cur(), nook = o.nook === 'open' ? 'full' : 'open'; return { ...o, id: TWIN, nook, n: nookName[nook] }; };
+const get = id => id === TWIN ? twin() : all().find(o => o.id === id) || all()[0];
 const cur = () => get(S.cur), isMine = id => S.custom.some(o => o.id === id);
 const mark = () => { past.push(JSON.stringify({ cur: S.cur, edits: S.edits, custom: S.custom })); if (past.length > 80) past.shift(); };
 
@@ -34,8 +36,8 @@ const note = t => { $('note').textContent = t; };
 // ---- panel ---------------------------------------------------------------------
 $('slots').innerHTML = CHOICES.map((c, i) => `<div data-i="${i}"><h3>${c.n}<span></span></h3><div class="${c.t ? 'sw' : 'seg'}" role="group" aria-label="${c.n}">${
   c.t ? c.of.map(f => `<button type="button" data-k="${c.t}" data-v="${f}" title="${FIN[f].n}" aria-label="${FIN[f].n}" style="background-color:${FIN[f].c || '#999'}"></button>`).join('')
-      : Object.entries(c.of).map(([v, n]) => `<button type="button" data-k="${c.l}" data-v="${v}">${n}</button>`).join('')}</div>${c.t === 'tall' ? '<button type="button" class="act" id="same" style="margin-top:10px">Use on all cabinets</button>' : ''}</div>`).join('');
-$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'same') { const v = cur().tall; change({ upper: v, base: v, island: v }); } else change({ [b.dataset.k]: b.dataset.v }); });
+      : Object.entries(c.of).map(([v, n]) => `<button type="button" data-k="${c.l}" data-v="${v}">${n}</button>`).join('')}</div>${c.t === 'tall' ? '<button type="button" class="act" id="same" style="margin-top:10px">Use on all cabinets</button>' : c.l === 'nook' ? '<button type="button" class="act" id="both" style="margin-top:10px"></button>' : ''}</div>`).join('');
+$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'same') { const v = cur().tall; change({ upper: v, base: v, island: v }); } else if (b.id === 'both') { S.cmp = S.cmp === TWIN ? null : TWIN; refresh(); } else change({ [b.dataset.k]: b.dataset.v }); });
 
 function refresh() {
   const o = cur(), mine = isMine(o.id);
@@ -47,7 +49,8 @@ function refresh() {
   $('save').textContent = mine ? 'Copy as new' : 'Save as new'; $('undo').disabled = !past.length;
   $('reset').hidden = mine; $('reset').disabled = !o.changed; $('del').hidden = !mine;
   $('cmpL').hidden = !S.cmp; $('tCmp').setAttribute('aria-pressed', !!S.cmp);
-  $('cmpWith').replaceChildren(...all().filter(x => x.id !== o.id).map(x => new Option(x.n + (x.changed ? ', changed' : ''), x.id, false, x.id === S.cmp)));
+  $('both').textContent = S.cmp === TWIN ? 'Back to one view' : 'See both side by side';
+  $('cmpWith').replaceChildren(new Option('This option, ' + twin().n.toLowerCase(), TWIN, false, S.cmp === TWIN), ...all().filter(x => x.id !== o.id).map(x => new Option(x.n + (x.changed ? ', changed' : ''), x.id, false, x.id === S.cmp)));
   $('tEve').setAttribute('aria-pressed', S.eve); $('tDim').setAttribute('aria-pressed', S.dims); stage.classList.toggle('eve', S.eve);
   cards(); keep(); if (ready) show();
 }
@@ -64,19 +67,21 @@ function paintSwatch(b, id) { const f = FIN[id]; b.style.backgroundColor = f.c |
 
 $('save').onclick = () => { mark(); const o = cur(), n = S.custom.length + 1, c = { ...o, id: 'my-' + Date.now().toString(36), n: isMine(o.id) ? o.n + ' copy' : 'My option ' + n, a: '' }; delete c.changed; S.custom.push(c); delete S.edits[o.id]; thumbs.add(o.id); S.cur = c.id; refresh(); note('Saved in this browser.'); $('rename').focus(); $('rename').select(); $('list').lastElementChild.scrollIntoView({ block: 'nearest', inline: 'end' }); };
 $('reset').onclick = () => { mark(); delete S.edits[S.cur]; thumbs.add(S.cur); refresh(); };
-$('undo').onclick = () => { const p = past.pop(); if (!p) return; Object.assign(S, JSON.parse(p)); if (S.cmp && (S.cmp === S.cur || !all().some(o => o.id === S.cmp))) S.cmp = null; thumbs.add(S.cur); refresh(); note('Undone.'); };
+$('undo').onclick = () => { const p = past.pop(); if (!p) return; Object.assign(S, JSON.parse(p)); if (S.cmp && S.cmp !== TWIN && (S.cmp === S.cur || !all().some(o => o.id === S.cmp))) S.cmp = null; thumbs.add(S.cur); refresh(); note('Undone.'); };
 $('del').onclick = () => { mark(); const i = S.custom.findIndex(c => c.id === S.cur), n = S.custom[i].n; S.custom.splice(i, 1); if (S.cmp === S.cur) S.cmp = null; S.cur = S.custom[i - 1]?.id || 'as-drawn'; if (S.cmp === S.cur) S.cmp = null; refresh(); note(`Deleted ${n}. Undo brings it back.`); };
 $('rename').oninput = e => { const c = S.custom.find(c => c.id === S.cur); if (c) { c.n = e.target.value.trim() || 'My option'; cards(); keep(); sides(); } };
 $('tEve').onclick = () => { S.eve = !S.eve; refresh(); };
 $('tDim').onclick = () => { S.dims = !S.dims; refresh(); };
-$('tCmp').onclick = () => { S.cmp = S.cmp ? null : (all().find(o => o.id !== S.cur && o.id === (S.last || 'oak-and-marble')) || all().find(o => o.id !== S.cur)).id; refresh(); };
+$('tCmp').onclick = () => { S.cmp = S.cmp ? null : S.last === TWIN ? TWIN : (all().find(o => o.id !== S.cur && o.id === (S.last || 'oak-and-marble')) || all().find(o => o.id !== S.cur)).id; refresh(); };
 $('cmpWith').onchange = e => { S.cmp = S.last = e.target.value; refresh(); };
 $('tDoor').onclick = () => { const to = $('tDoor').getAttribute('aria-pressed') === 'true' ? 0 : 1; for (const m of [A, B]) if (m) for (const k in m.doors) m.doors[k].to = to; doorsNow(); dirty = true; };
 const doorsNow = () => { const open = A && Object.values(A.doors).some(d => d.to); $('tDoor').setAttribute('aria-pressed', !!open); $('tDoor').textContent = open ? 'Close doors' : 'Open doors'; };
 
 // ---- what is on screen -----------------------------------------------------------
 function show() { const o = cur(), was = A; A = E.model(o); B = S.cmp ? E.model(get(S.cmp)) : null; if (was && was !== A) for (const k in A.doors) A.doors[k].to = 0; doorsNow(); buildDims(); sides(); dirty = true; }
-function sides() { const c = !!S.cmp; $('split').hidden = $('sideA').hidden = $('sideB').hidden = !c; if (c) { $('sideA').textContent = cur().n; $('sideB').textContent = get(S.cmp).n; $('split').style.left = S.split * 100 + '%'; } }
+// the twin is shown as two whole views that turn together, next to each other or, on a narrow screen, one above the other
+const two = () => S.cmp === TWIN, stacked = () => W / H < 1.25, pane = () => !two() ? [W, H] : stacked() ? [W, H / 2] : [W / 2, H];
+function sides() { const c = !!S.cmp; $('sideA').hidden = $('sideB').hidden = !c; $('split').hidden = !c || two(); $('mid').hidden = !two(); stage.classList.toggle('stack', two() && stacked()); if (c) { $('sideA').textContent = S.cmp === TWIN ? nookName[cur().nook] : cur().n; $('sideB').textContent = get(S.cmp).n; $('split').style.left = S.split * 100 + '%'; } }
 { const sp = $('split'), set = x => { S.split = Math.min(.95, Math.max(.05, x)); sp.style.left = S.split * 100 + '%'; dirty = true; };
   sp.onpointerdown = e => { sp.setPointerCapture(e.pointerId); sp.onpointermove = e => { const r = stage.getBoundingClientRect(); set((e.clientX - r.left) / r.width); }; };
   sp.onpointerup = sp.onpointercancel = () => { sp.onpointermove = null; keep(); };
@@ -96,8 +101,9 @@ const rig = { mode: 'orbit', t: [0, 0, 0], r: 6, a: 0, b: 1, p: [0, 0, 0], yaw: 
 let W = 1, H = 1, view = 'Overview', tween = null;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function pose() {
-  if (rig.mode === 'orbit') { const r = rig.r * Math.max(1, 1.32 / (W / H)), s = Math.sin(rig.b); return { p: [rig.t[0] + r * s * Math.cos(rig.a), rig.t[1] + r * Math.cos(rig.b), rig.t[2] + r * s * Math.sin(rig.a)], l: rig.t, f: 40 }; }
-  const c = Math.cos(rig.pitch); return { p: rig.p, l: [rig.p[0] + c * Math.cos(rig.yaw), rig.p[1] + Math.sin(rig.pitch), rig.p[2] + c * Math.sin(rig.yaw)], f: W / H < 1 ? 78 : 62 };
+  const [w, h] = pane(), wide = w / h;
+  if (rig.mode === 'orbit') { const r = rig.r * Math.max(1, 1.32 / wide), s = Math.sin(rig.b); return { p: [rig.t[0] + r * s * Math.cos(rig.a), rig.t[1] + r * Math.cos(rig.b), rig.t[2] + r * s * Math.sin(rig.a)], l: rig.t, f: 40 }; }
+  const c = Math.cos(rig.pitch); return { p: rig.p, l: [rig.p[0] + c * Math.cos(rig.yaw), rig.p[1] + Math.sin(rig.pitch), rig.p[2] + c * Math.sin(rig.yaw)], f: wide < 1 ? 78 : 62 };
 }
 function go(name, now) {
   const v = VIEWS[name], from = pose(); view = name;
@@ -113,7 +119,7 @@ $('views').onclick = e => { if (e.target.closest('button')) go(e.target.textCont
 function aim(c) {
   let q = pose(); if (tween) { const k = tween.k * tween.k * (3 - 2 * tween.k), m = (a, b) => a.map((v, i) => v + (b[i] - v) * k), D = (o) => { const d = o.l.map((v, i) => v - o.p[i]), n = Math.hypot(...d); return d.map(v => v / n); }; const p = m(tween.from.p, q.p), d = m(D(tween.from), D(q)); q = { p, l: p.map((v, i) => v + d[i]), f: tween.from.f + (q.f - tween.from.f) * k }; }
   c.fov = q.f; c.up.set(0, 1, 0); if (Math.abs(rig.b) < .1 && rig.mode === 'orbit') c.up.set(-Math.cos(rig.a) * .999, .04, -Math.sin(rig.a) * .999);
-  c.position.set(...q.p); c.lookAt(...q.l); c.aspect = W / H; c.updateProjectionMatrix(); c.updateMatrixWorld();
+  c.position.set(...q.p); c.lookAt(...q.l); const [w, h] = pane(); c.aspect = w / h; c.updateProjectionMatrix(); c.updateMatrixWorld();
 }
 const free = (x, z) => { const e = A ? A.data.penEnd / 1000 : 1; return x > .22 && x < 3.75 && z > .84 && z < 3.7 && !(cur().pen !== 'none' && x < e + .22 && z > 1.76 && z < 2.8) && !(x > 2 && z < .84); };
 function walk(f, s) { const c = Math.cos(rig.yaw), n = Math.sin(rig.yaw), x = rig.p[0] + c * f - n * s, z = rig.p[2] + n * f + c * s; if (free(x, z)) { rig.p[0] = x; rig.p[2] = z; } else if (free(x, rig.p[2])) rig.p[0] = x; else if (free(rig.p[0], z)) rig.p[2] = z; dirty = true; }
@@ -137,7 +143,8 @@ cv.oncontextmenu = e => e.preventDefault();
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom(clamp(e.deltaY * (e.deltaMode ? 24 : 1), -120, 120) * .0016); }, { passive: false });
 cv.onkeydown = e => { const k = { ArrowLeft: [24, 0], ArrowRight: [-24, 0], ArrowUp: [0, 24], ArrowDown: [0, -24] }[e.key], w = { w: [.12, 0], s: [-.12, 0], a: [0, -.12], d: [0, .12] }[e.key.toLowerCase()]; if (k) turn(...k); else if (e.key === '+' || e.key === '=') zoom(-.12); else if (e.key === '-') zoom(.12); else if (w && rig.mode === 'stand') walk(...w); else return; e.preventDefault(); };
 function doorAt(e) {
-  if (!ready) return null; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, m = B && x > S.split ? B : A; aim(E.cam);
+  if (!ready) return null; const r = cv.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, m = B && x > S.split ? B : A; aim(E.cam);
+  if (two()) { const q = (stacked() ? y : x) * 2; m = q > 1 ? B : A; if (stacked()) y = q % 1; else x = q % 1; }
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), E.cam); const h = ray.intersectObjects(m.meshes.filter(q => q.userData.slot !== 'ceil'), false)[0]; if (!h) return null;
   let o = h.object.parent, d = null; while (o && o !== m.scene) { if (m.doors[o.userData.id]) d = m.doors[o.userData.id]; o = o.parent; } return d;
 }
@@ -160,7 +167,8 @@ const tint = o => FIN[E.finishOf(o, 'floor')].c;
 function paint(m, o, cam, light) { E.dress(m, o); E.setLight(light, tint(o)); E.r.render(m.scene, cam); }
 function draw() {
   const r = E.r; aim(E.cam); r.setViewport(0, 0, W, H); r.setScissorTest(false); r.clear();
-  if (B) { const x = Math.round(W * S.split); r.setScissorTest(true); r.setScissor(0, 0, x, H); paint(A, cur(), E.cam, eve); r.setScissor(x, 0, W - x, H); paint(B, get(S.cmp), E.cam, eve); r.setScissorTest(false); }
+  if (B && two()) { const [w, h] = pane(), at = (x, y, m, o) => { r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); paint(m, o, E.cam, eve); }; r.setScissorTest(true); at(0, H - h, A, cur()); at(W - w, 0, B, get(TWIN)); r.setScissorTest(false); r.setViewport(0, 0, W, H); }
+  else if (B) { const x = Math.round(W * S.split); r.setScissorTest(true); r.setScissor(0, 0, x, H); paint(A, cur(), E.cam, eve); r.setScissor(x, 0, W - x, H); paint(B, get(S.cmp), E.cam, eve); r.setScissorTest(false); }
   else { paint(A, cur(), E.cam, eve); if (dimScene) r.render(dimScene, E.cam); }
   placeDims(); dirty = false;
 }
@@ -188,7 +196,7 @@ function frame(now) {
   if (dirty) draw();
   else if (thumbs.size && !job) { const id = thumbs.values().next().value; if (thumb(id)) thumbs.delete(id); draw(); }
 }
-function size() { const r = stage.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); if (E.r) { E.r.setSize(W, H, false); if (ready) draw(); } }
+function size() { const r = stage.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); if (E.r) { E.r.setSize(W, H, false); if (ready) { sides(); draw(); } } }
 
 // ---- start ---------------------------------------------------------------------------------
 const fromHash = () => { const h = location.hash.slice(1); if (h && all().some(o => o.id === h)) { if (ready) choose(h); else S.cur = h; } };
@@ -198,7 +206,7 @@ const hot = window.claude?.hot; hot?.snapshot?.(() => S); hot?.ready?.(d => { if
   try {
     await E.start(cv); const ro = new ResizeObserver(size); ro.observe(stage); size();
     for (const id of new Set(CHOICES.flatMap(c => c.t ? c.of : []))) pics[id] = E.swatch(id);
-    for (const b of $('slots').querySelectorAll('[data-k]')) if (FIN[b.dataset.v] && !FIN[b.dataset.v].ref) paintSwatch(b, b.dataset.v);
+    for (const b of $('slots').querySelectorAll('.sw [data-k]')) if (FIN[b.dataset.v] && !FIN[b.dataset.v].ref) paintSwatch(b, b.dataset.v);
     ready = true; refresh(); requestAnimationFrame(frame);
   } catch (err) { console.error(err); $('waitT').textContent = 'The 3D view could not start. Check the internet connection and that hardware acceleration is on in the browser, then reload.'; $('waitB').parentNode.hidden = true; }
 })();
